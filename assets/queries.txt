@@ -1,0 +1,45 @@
+=== sml-kdtree demo ==========================================
+
+Built a balanced k-d tree over 12 points in R^2.
+
+Nearest-neighbour queries
+Query (10.0, 5.0)
+  nearest : idx 7 (11.0, 6.0)  d = 1.4142
+  3-nearest:
+      idx 7 (11.0, 6.0)  d = 1.4142
+      idx 2 (9.0, 3.0)  d = 2.2361
+      idx 10 (8.0, 9.0)  d = 4.4721
+
+Query (4.0, 10.0)
+  nearest : idx 8 (3.0, 11.0)  d = 1.4142
+  3-nearest:
+      idx 8 (3.0, 11.0)  d = 1.4142
+      idx 1 (5.0, 8.0)  d = 2.2361
+      idx 10 (8.0, 9.0)  d = 4.1231
+
+Query (17.0, 4.0)
+  nearest : idx 4 (15.0, 5.0)  d = 2.2361
+  3-nearest:
+      idx 4 (15.0, 5.0)  d = 2.2361
+      idx 9 (16.0, 2.0)  d = 2.2361
+      idx 5 (18.0, 9.0)  d = 5.0990
+
+ASCII map  (Q = query (10.0, 5.0),  o = its 3-NN,  + = other points)
+
+                                              
+                                              
+                                +             
+        +                                     
+                            +                 
+                   o                     +    
+             +                                
+                                              
+                          o                   
+                        Q         +           
+                                              
+                     o                        
+      +                             +         
+                 +                            
+                                              
+
+==============================================================

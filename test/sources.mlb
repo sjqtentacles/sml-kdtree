@@ -1,0 +1,13 @@
+(* Test executable basis: the kdtree library plus the harness, helpers, and
+   per-feature suites. *)
+$(SML_LIB)/basis/basis.mlb
+
+../src/kdtree.mlb
+
+harness.sml
+support.sml
+test_build.sml
+test_nearest.sml
+test_range.sml
+entry.sml
+main.sml
