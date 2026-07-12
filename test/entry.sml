@@ -5,6 +5,7 @@ fun runAllSuites () =
   ; BuildTests.run ()
   ; NearestTests.run ()
   ; RangeTests.run ()
+  ; PropertyTests.run ()
   ; Harness.run () )
 
 fun main () =
