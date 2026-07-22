@@ -1,5 +1,7 @@
 # sml-kdtree
 
+[![CI](https://github.com/sjqtentacles/sml-kdtree/actions/workflows/ci.yml/badge.svg)](https://github.com/sjqtentacles/sml-kdtree/actions/workflows/ci.yml)
+
 Balanced **k-d trees** for points in R^k in pure Standard ML — fast
 **nearest-neighbour**, **k-nearest-neighbour**, axis-aligned **box** and
 **radius** queries over real coordinates. No FFI, no external dependencies, no
