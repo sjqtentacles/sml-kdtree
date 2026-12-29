@@ -53,6 +53,41 @@ struct
                       | nondec (a :: b :: r) = a <= b andalso nondec (b :: r)
                   in nondec ds end)
 
+      val () = Harness.section "non-finite query points"
+      val t1 = K.fromPoints [[0.0],[1.0],[2.0]]
+      val () = nonFinite "nearest, NaN" (fn () => K.nearest t1 [nan])
+      val () = nonFinite "nearest, infinity" (fn () => K.nearest t1 [Real.posInf])
+      val () = nonFinite "nearest, NaN, two points"
+                 (fn () => K.nearest (K.fromPoints [[0.0],[1.0]]) [nan])
+      val () = nonFinite "knn, NaN" (fn () => K.knn 2 t1 [nan])
+
+      val () = Harness.section "very large and very small coordinates"
+      (* the squared distances overflow to infinity or underflow to 0 *)
+      val () = Harness.checkInt "nearest, distances 2e200 and 1e200"
+                 (1, idxOfOpt (K.nearest (K.fromPoints [[1E200],[0.0]]) [~1E200]))
+      val () = Harness.checkInt "nearest, distances 2e~200 and 1e~200"
+                 (1, idxOfOpt (K.nearest (K.fromPoints [[2E~200],[1E~200]]) [0.0]))
+      val () = Harness.checkInt "nearest, distances beyond the largest real"
+                 (1, idxOfOpt (K.nearest (K.fromPoints [[1.7E308],[1.5E308]]) [~1.7E308]))
+      fun scaled c = List.map (List.map (fn x => c * x))
+      fun checkScaled (name, c) =
+        let
+          val pts = scaled c pts2d
+          val t = K.fromPoints pts
+          val qs = queries (100, 2, ~1.0, 11.0, 0w97531)
+        in
+          Harness.check ("3-NN is unchanged at scale " ^ name)
+            (List.all (fn q => idxOf (K.knn 3 t (List.map (fn x => c * x) q))
+                               = bruteKnn 3 pts2d q) qs)
+        end
+      val () = checkScaled ("1e200", 1E200)
+      val () = checkScaled ("1e~200", 1E~200)
+      val () = checkScaled ("1e~161", 1E~161)
+      val () = Harness.check "euclidean does not overflow"
+                 (Real.abs (K.euclidean ([0.0,0.0],[3E200,4E200]) / 1E200 - 5.0) < 1E~9)
+      val () = Harness.check "euclidean does not underflow"
+                 (Real.abs (K.euclidean ([0.0,0.0],[3E~200,4E~200]) * 1E200 - 5.0) < 1E~9)
+
       val () = Harness.section "NN cross-check vs brute force (300 queries)"
       val qs2 = queries (300, 2, ~1.0, 11.0, 0w13579)
       val nnOk2 =

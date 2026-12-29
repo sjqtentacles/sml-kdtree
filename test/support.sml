@@ -75,6 +75,15 @@ struct
     List.map #1
       (List.filter (fn (_, p) => K.euclidean (q, p) <= r) (indexed pts))
 
+  (* does f raise NonFinite / Dim? *)
+  fun nonFinite name f =
+    Harness.check name
+      ((ignore (f ()); false) handle K.NonFinite _ => true | _ => false)
+  fun raisesDim name f =
+    Harness.check name
+      ((ignore (f ()); false) handle K.Dim _ => true | _ => false)
+  val nan = Real.posInf - Real.posInf
+
   (* idx lists from tree entries *)
   fun idxOf (es : 'a K.entry list) = List.map #idx es
 

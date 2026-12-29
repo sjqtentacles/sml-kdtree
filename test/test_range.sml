@@ -35,6 +35,38 @@ struct
                  ([1], idxOf (K.withinRadius 0.5 t2 [5.0,4.0]))
       val () = Harness.checkIntList "huge radius returns all in idx order"
                  ([0,1,2,3,4,5], idxOf (K.withinRadius 1000.0 t2 [0.0,0.0]))
+      (* the distance of each point is itself an inclusive radius, although its
+         square can round below the squared distance *)
+      val () = Harness.checkIntList "radius equal to the distance sqrt 13"
+                 ([0], idxOf (K.withinRadius (K.euclidean ([0.0,0.0],[2.0,3.0]))
+                                (K.fromPoints [[2.0,3.0]]) [0.0,0.0]))
+      val boundaryOk =
+        List.all
+          (fn q =>
+             List.all
+               (fn p => let val r = K.euclidean (q, p)
+                        in idxOf (K.withinRadius r t2 q) = bruteRadius r pts2d q end)
+               pts2d)
+          (queries (100, 2, ~1.0, 11.0, 0w44444))
+      val () = Harness.check "every point is within its own distance" boundaryOk
+      val () = Harness.checkIntList "negative radius returns []"
+                 ([], idxOf (K.withinRadius ~2.0 t2 [8.0,1.0]))
+      val () = Harness.checkIntList "radius 0 returns the point itself"
+                 ([4], idxOf (K.withinRadius 0.0 t2 [8.0,1.0]))
+      val () = Harness.checkIntList "infinite radius returns all"
+                 ([0,1,2,3,4,5], idxOf (K.withinRadius Real.posInf t2 [8.0,1.0]))
+      val () = Harness.checkIntList "radius 1.5e200 excludes distance 2e200"
+                 ([1], idxOf (K.withinRadius 1.5E200
+                                (K.fromPoints [[1E200],[0.0]]) [~1E200]))
+
+      val () = Harness.section "non-finite ranges"
+      val () = nonFinite "NaN radius" (fn () => K.withinRadius nan t2 [8.0,1.0])
+      val () = nonFinite "NaN query" (fn () => K.withinRadius 1.0 t2 [nan,1.0])
+      val () = nonFinite "NaN box corner"
+                 (fn () => K.inBox ([nan,0.0],[1.0,1.0]) t2)
+      val () = Harness.checkIntList "infinite box corners are allowed"
+                 ([2,4,5], idxOf (K.inBox ([6.0,Real.negInf],
+                                           [Real.posInf,Real.posInf]) t2))
 
       val () = Harness.section "box cross-check vs brute force (300 boxes)"
       val origins = queries (300, 2, ~1.0, 9.0, 0w11111)
