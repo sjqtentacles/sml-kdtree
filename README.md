@@ -10,7 +10,7 @@ randomness, and **deterministic, byte-identical** under both
 
 ## Status
 
-- 34 assertions, green on MLton and Poly/ML (byte-identical output).
+- 66 assertions, green on MLton and Poly/ML (byte-identical output).
 - Basis-library only; dependency-free (Layout A).
 - Every query is cross-checked against an O(n) brute-force scan over hundreds
   of deterministic queries in 2-D and 3-D.
@@ -69,6 +69,7 @@ type 'a entry = { idx : int, point : point, value : 'a }
 
 exception Empty
 exception Dim of string
+exception NonFinite of string   (* NaN or infinite coordinate, NaN radius *)
 
 val euclideanSq : point * point -> real
 val euclidean   : point * point -> real
@@ -91,7 +92,9 @@ val withinRadius : real -> 'a tree -> point -> 'a entry list   (* idx order *)
 ### Conventions
 
 - **Points** are `real list`; every point in one tree must share dimension k,
-  otherwise `Dim` is raised. A query point's dimension must equal the tree's k.
+  otherwise `Dim` is raised. A query point's dimension must equal the tree's k,
+  and k must be at least 1. NaN and infinite coordinates raise `NonFinite`
+  (infinite box corners are allowed).
 - **Construction** is by repeated median split on a rotating axis
   (`depth mod k`) under a total order on coordinates (then the full point, then
   `idx`), so the tree shape — and therefore every query result — is fully
@@ -102,7 +105,8 @@ val withinRadius : real -> 'a tree -> point -> 'a entry list   (* idx order *)
   exactly matching a brute-force scan; `knn` returns entries sorted ascending
   by `(distance, idx)` and yields fewer than k only when the tree is smaller.
 - **`inBox (lo, hi)`** is inclusive on both corners and raises `Dim` if
-  `lo[i] > hi[i]`; **`withinRadius r`** is inclusive (`distance <= r`). Both
+  `lo[i] > hi[i]`; **`withinRadius r`** is inclusive
+  (`euclidean (q, p) <= r`, so a negative r finds nothing). Both
   return entries in ascending `idx` order.
 
 ## Build & test

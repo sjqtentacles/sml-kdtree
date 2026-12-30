@@ -36,6 +36,16 @@ struct
                  (fn () => K.fromPoints [])
       val () = Harness.checkRaises "ragged points raise Dim"
                  (fn () => K.fromPoints [[1.0,2.0],[3.0]])
+      val () = raisesDim "zero-dimensional point raises Dim"
+                 (fn () => K.fromPoints [[]])
+      val () = raisesDim "zero-dimensional points raise Dim (fromList)"
+                 (fn () => K.fromList [([],"a"),([],"b")])
+      val () = nonFinite "NaN coordinate raises NonFinite"
+                 (fn () => K.fromPoints [[nan],[1.0]])
+      val () = nonFinite "single NaN point raises NonFinite"
+                 (fn () => K.fromPoints [[0.0,nan]])
+      val () = nonFinite "infinite coordinate raises NonFinite"
+                 (fn () => K.fromList [([Real.posInf],"a"),([1.0],"b")])
 
       val () = Harness.section "3-D tree builds and reports dim 3"
       val t3 = K.fromPoints [[1.0,1.0,1.0],[2.0,2.0,2.0],[3.0,3.0,3.0]]
